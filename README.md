@@ -1,64 +1,53 @@
-# Swift Service Context
+# apple-swift-service-context
 
-[![](https://img.shields.io/badge/docc-read_documentation-blue)](https://swiftpackageindex.com/apple/swift-service-context/documentation)
-[![](https://img.shields.io/github/v/release/apple/swift-service-context)](https://github.com/apple/swift-service-context/releases)
-[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fapple%2Fswift-service-context%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/apple/swift-service-context)
-[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fapple%2Fswift-service-context%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/apple/swift-service-context)
+Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
-> **This package is now a thin compatibility layer.** The implementation of `ServiceContext` moved into
-> [swift-distributed-tracing](https://github.com/apple/swift-distributed-tracing), where the type is named
-> `InstrumentationContext`. `import ServiceContextModule` keeps compiling and behaving exactly as it does
-> today, with no code changes required.
->
-> New projects, and existing ones that can freely update their code, should depend on
-> swift-distributed-tracing directly and use `InstrumentationContext` (or `Tracing`, if they also need
-> spans) instead of adding this package.
+A fork of `apple/swift-service-context`. Not affiliated with `apple`.
 
-`ServiceContext` is a minimal context propagation container: a value type, propagated through task-local
-storage, that carries arbitrary key-value pairs across concurrent Swift code.
+The API of Apple's [swift-service-context](https://github.com/apple/swift-service-context) 1.5.1, over rule.codes' [context](https://github.com/rule-codes/context). Apple's package holds no types of its own since they moved to swift-distributed-tracing, and this one takes them from the fork of that package, [apple-swift-distributed-tracing](https://github.com/rule-forks/apple-swift-distributed-tracing).
 
-## Dependency
+Code that is written against Apple's library builds against this one when its manifest changes the lines below. The modules are still `ServiceContextModule` and `InstrumentationBaggage`, and Apple's own tests pass against it, unchanged.
 
-If you already depend on this package, you do not need to change anything.
-
-For new code, depend on
-[swift-distributed-tracing](https://github.com/apple/swift-distributed-tracing) directly instead:
+| Apple's name | What gives it here |
+|---|---|
+| `ServiceContext`, `ServiceContextKey`, `AnyServiceContextKey`, `TODOLocation` | the module `ServiceContextModule` of apple-swift-distributed-tracing, re-exported. Its `ServiceContext` is a wrapper that holds a `Context` of context |
+| `Baggage`, `BaggageKey`, `AnyBaggageKey`, all deprecated | Apple's typealiases for the names above |
 
 ```swift
-dependencies: [
-  .package(url: "https://github.com/apple/swift-distributed-tracing.git", from: "1.0.0")
-]
+// Apple's package
+.package(url: "https://github.com/apple/swift-service-context", from: "1.5.1")
+.product(name: "ServiceContextModule", package: "swift-service-context")
+
+// This fork
+.package(url: "https://github.com/rule-forks/apple-swift-service-context", branch: "main")
+.product(name: "ServiceContextModule", package: "apple-swift-service-context")
 ```
+
+A manifest that also takes Apple's swift-distributed-tracing changes that dependency in the same way, to `https://github.com/rule-forks/apple-swift-distributed-tracing`, because the two packages have the same modules.
+
+On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
 
 ```swift
-targets: [
-    .target(
-        name: "MyAwesomeApp",
-        dependencies: [
-            .product(name: "Tracing", package: "swift-distributed-tracing")
-        ]
-    )
-]
+platforms: [.macOS("27.0"), .iOS("27.0")]
 ```
 
-Depend on the `Instrumentation` product instead of `Tracing` if you only need context propagation, with no
-tracing spans.
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes Apple's package, the root package also sets mirrors for it and for swift-distributed-tracing, and SwiftPM fetches the forks in their place. SwiftPM compares the address as it is written, so each spelling that a dependency uses has a mirror of its own:
 
-### Existing dependents
-
-```swift
-dependencies: [
-  .package(url: "https://github.com/apple/swift-service-context.git", from: "1.0.0")
-]
+```sh
+swift package config set-mirror --original https://github.com/apple/swift-service-context --mirror https://github.com/rule-forks/apple-swift-service-context
+swift package config set-mirror --original https://github.com/apple/swift-service-context.git --mirror https://github.com/rule-forks/apple-swift-service-context
+swift package config set-mirror --original https://github.com/apple/swift-distributed-tracing --mirror https://github.com/rule-forks/apple-swift-distributed-tracing
+swift package config set-mirror --original https://github.com/apple/swift-distributed-tracing.git --mirror https://github.com/rule-forks/apple-swift-distributed-tracing
 ```
 
-```swift
-targets: [
-    .target(
-        name: "MyAwesomeApp",
-        dependencies: [
-            .product(name: "ServiceContextModule", package: "swift-service-context")
-        ]
-    )
-]
-```
+A dependency that names a version of Apple's packages then takes the forks' `main` as well, when the root package names that branch for both forks.
+
+Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27.
+
+The fork's own tests, in `Fork Tests`, cover the module `InstrumentationBaggage`, which Apple's tests do not reach. They pass against Apple's 1.5.1 too.
+
+No rule.codes package depends on this one.
+
+## License
+
+This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, the tests in `Tests` and the code in `Sources` are Apple's and the Swift Service Context project authors', under the Apache 2.0 licence in `LICENSE-APACHE`, with their notice in `NOTICE`. Each file that comes from the upstream keeps its header, and a changed one says so.
