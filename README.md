@@ -44,6 +44,8 @@ A dependency that names a version of Apple's packages then takes the forks' `mai
 
 A scratch package on Linux with Swift 6.4.4, with a dependency that names Apple's swift-distributed-tracing and swift-service-context, proved these lines on 25 December 2026: with the mirrors it builds and runs, and without them the build does not finish.
 
+On Apple platforms a mirror helps only where the package that takes the original declares version 27 too: SwiftPM refuses a package that depends on one with a higher minimum version than its own. Most libraries declare a lower one, and such a library needs a fork of its own before it can stand beside this one there. Linux has no such limit.
+
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27.
 
 The fork's own tests, in `Fork Tests`, cover the module `InstrumentationBaggage`, which Apple's tests do not reach. They pass against Apple's 1.5.1 too.
