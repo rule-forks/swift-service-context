@@ -1,16 +1,16 @@
-# apple-swift-service-context
+# swift-service-context
 
 Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
 A fork of `apple/swift-service-context`. Not affiliated with `apple`.
 
-The API of Apple's [swift-service-context](https://github.com/apple/swift-service-context) 1.5.1, over rule.codes' [context](https://github.com/rule-codes/context). Apple's package holds no types of its own since they moved to swift-distributed-tracing, and this one takes them from the fork of that package, [apple-swift-distributed-tracing](https://github.com/rule-forks/apple-swift-distributed-tracing).
+The API of Apple's [swift-service-context](https://github.com/apple/swift-service-context) 1.5.1, over rule.codes' [context](https://github.com/rule-codes/context). Apple's package holds no types of its own since they moved to swift-distributed-tracing, and this one takes them from the fork of that package, [swift-distributed-tracing](https://github.com/rule-forks/swift-distributed-tracing).
 
 Code that is written against Apple's library builds against this one when its manifest changes the lines below. The modules are still `ServiceContextModule` and `InstrumentationBaggage`, and Apple's own tests pass against it, unchanged.
 
 | Apple's name | What gives it here |
 |---|---|
-| `ServiceContext`, `ServiceContextKey`, `AnyServiceContextKey`, `TODOLocation` | the module `ServiceContextModule` of apple-swift-distributed-tracing, re-exported. Its `ServiceContext` is a wrapper that holds a `Context` of context |
+| `ServiceContext`, `ServiceContextKey`, `AnyServiceContextKey`, `TODOLocation` | the module `ServiceContextModule` of swift-distributed-tracing, re-exported. Its `ServiceContext` is a wrapper that holds a `Context` of context |
 | `Baggage`, `BaggageKey`, `AnyBaggageKey`, all deprecated | Apple's typealiases for the names above |
 
 ```swift
@@ -19,11 +19,11 @@ Code that is written against Apple's library builds against this one when its ma
 .product(name: "ServiceContextModule", package: "swift-service-context")
 
 // This fork
-.package(url: "https://github.com/rule-forks/apple-swift-service-context", branch: "main")
-.product(name: "ServiceContextModule", package: "apple-swift-service-context")
+.package(url: "https://github.com/rule-forks/swift-service-context", branch: "main")
+.product(name: "ServiceContextModule", package: "swift-service-context")
 ```
 
-A manifest that also takes Apple's swift-distributed-tracing changes that dependency in the same way, to `https://github.com/rule-forks/apple-swift-distributed-tracing`, because the two packages have the same modules.
+A manifest that also takes Apple's swift-distributed-tracing changes that dependency in the same way, to `https://github.com/rule-forks/swift-distributed-tracing`, because the two packages have the same modules.
 
 On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
 
@@ -34,10 +34,10 @@ platforms: [.macOS("27.0"), .iOS("27.0")]
 SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes Apple's package, the root package also sets mirrors for it and for swift-distributed-tracing, and SwiftPM fetches the forks in their place. SwiftPM compares the address as it is written, so each spelling that a dependency uses has a mirror of its own:
 
 ```sh
-swift package config set-mirror --original https://github.com/apple/swift-service-context --mirror https://github.com/rule-forks/apple-swift-service-context
-swift package config set-mirror --original https://github.com/apple/swift-service-context.git --mirror https://github.com/rule-forks/apple-swift-service-context
-swift package config set-mirror --original https://github.com/apple/swift-distributed-tracing --mirror https://github.com/rule-forks/apple-swift-distributed-tracing
-swift package config set-mirror --original https://github.com/apple/swift-distributed-tracing.git --mirror https://github.com/rule-forks/apple-swift-distributed-tracing
+swift package config set-mirror --original https://github.com/apple/swift-service-context --mirror https://github.com/rule-forks/swift-service-context
+swift package config set-mirror --original https://github.com/apple/swift-service-context.git --mirror https://github.com/rule-forks/swift-service-context
+swift package config set-mirror --original https://github.com/apple/swift-distributed-tracing --mirror https://github.com/rule-forks/swift-distributed-tracing
+swift package config set-mirror --original https://github.com/apple/swift-distributed-tracing.git --mirror https://github.com/rule-forks/swift-distributed-tracing
 ```
 
 A dependency that names a version of Apple's packages then takes the forks' `main` as well, when the root package names that branch for both forks.

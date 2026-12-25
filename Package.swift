@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "apple-swift-service-context",
+    name: "swift-service-context",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
@@ -16,29 +16,29 @@ let package = Package(
         .library(name: "InstrumentationBaggage", targets: ["InstrumentationBaggage"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-forks/apple-swift-distributed-tracing", branch: "main")
+        .package(url: "https://github.com/rule-forks/swift-distributed-tracing", branch: "main")
     ],
     targets: [
-        // The module `ServiceContextModule` is a target of apple-swift-distributed-tracing, in its product
+        // The module `ServiceContextModule` is a target of swift-distributed-tracing, in its product
         // `Instrumentation`. Target names are unique across the package graph, so this target has another name.
         .target(
             name: "ServiceContextModuleCompatibility",
             dependencies: [
-                .product(name: "Instrumentation", package: "apple-swift-distributed-tracing")
+                .product(name: "Instrumentation", package: "swift-distributed-tracing")
             ],
             path: "Sources/ServiceContextModule"
         ),
         .target(
             name: "InstrumentationBaggage",
             dependencies: [
-                .product(name: "Instrumentation", package: "apple-swift-distributed-tracing")
+                .product(name: "Instrumentation", package: "swift-distributed-tracing")
             ]
         ),
         .testTarget(
             name: "ServiceContextTests",
             dependencies: [
                 .target(name: "ServiceContextModuleCompatibility"),
-                .product(name: "Instrumentation", package: "apple-swift-distributed-tracing"),
+                .product(name: "Instrumentation", package: "swift-distributed-tracing"),
             ]
         ),
         .testTarget(
