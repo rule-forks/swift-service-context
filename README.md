@@ -31,7 +31,7 @@ On Apple platforms the manifest also declares at least version 27 for each platf
 platforms: [.macOS("27.0"), .iOS("27.0")]
 ```
 
-SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes Apple's package, the root package also sets mirrors for it and for swift-distributed-tracing, and SwiftPM fetches the forks in their place. SwiftPM compares the address as it is written, so each spelling that a dependency uses has a mirror of its own:
+SwiftPM names a package by the last part of its URL, which is the upstream's name here, so the `package:` names stay. Where another dependency still takes Apple's package, the root package also sets mirrors for it and for swift-distributed-tracing, and SwiftPM fetches the forks in their place. SwiftPM compares the address as it is written, so each spelling that a dependency uses has a mirror of its own:
 
 ```sh
 swift package config set-mirror --original https://github.com/apple/swift-service-context --mirror https://github.com/rule-forks/swift-service-context
@@ -41,6 +41,8 @@ swift package config set-mirror --original https://github.com/apple/swift-distri
 ```
 
 A dependency that names a version of Apple's packages then takes the forks' `main` as well, when the root package names that branch for both forks.
+
+A scratch package on Linux with Swift 6.4.4, with a dependency that names Apple's swift-distributed-tracing and swift-service-context, proved these lines on 25 December 2026: with the mirrors it builds and runs, and without them the build does not finish.
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27.
 
